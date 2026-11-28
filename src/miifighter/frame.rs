@@ -105,20 +105,15 @@ unsafe extern "C" fn brawler_frame(fighter: &mut L2CFighterCommon) {
 				MotionModule::change_motion(boma, smash::phx::Hash40::new("attack_air_lw_bounce"), 0.0, 1.0, false, 0.0, false, false);
 			}
 		}
-		//HOA Special Kick 
+		//Feint Jump kick landing: small forward push on the first frames.
+		//Only reachable if Feint Jump's kick is enabled (see brawler_fj in acmd/specials.rs).
+		//The old "HOA cancel" (down-B 1) and "CT kick bounce" (down-B 3) branches were removed:
+		//they checked Feint Jump's kick states with the down-B 1 and 3 custom numbers, so they could never fire.
 		if status_kind == *FIGHTER_MIIFIGHTER_STATUS_KIND_SPECIAL_LW2_KICK_LANDING{
 			if MotionModule::frame(boma) < 2.0 {
 				let speed = smash::phx::Vector3f { x: 0.7, y: 0.0, z: 0.0 };
 				KineticModule::add_speed(boma, &speed);
 			}
-			if MotionModule::frame(boma) > 9.0 &&  WorkModule::get_int(fighter.module_accessor, *FIGHTER_INSTANCE_WORK_ID_INT_CUSTOMIZE_SPECIAL_LW_NO) == 0 {
-				CancelModule::enable_cancel(boma);
-			};
-		};
-		//CT Special Kick Bounce
-		if status_kind == *FIGHTER_MIIFIGHTER_STATUS_KIND_SPECIAL_LW2_KICK && WorkModule::get_int(fighter.module_accessor, *FIGHTER_INSTANCE_WORK_ID_INT_CUSTOMIZE_SPECIAL_LW_NO) == 2 && AttackModule::is_infliction_status(boma, *COLLISION_KIND_MASK_HIT){
-			StatusModule::change_status_request_from_script(boma, *FIGHTER_STATUS_KIND_FALL_AERIAL, true);
-			KineticModule::change_kinetic(boma, *FIGHTER_KINETIC_TYPE_JUMP);
 		};
 		//CT Reflect
 		if [hash40("special_lw3"), hash40("special_air_lw3")].contains(&MotionModule::motion_kind(boma)) && SearchModule::is_inflict(boma) {
