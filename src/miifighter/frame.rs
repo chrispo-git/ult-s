@@ -107,8 +107,9 @@ unsafe extern "C" fn brawler_frame(fighter: &mut L2CFighterCommon) {
 		}
 		//Feint Jump kick landing: small forward push on the first frames.
 		//Only reachable if Feint Jump's kick is enabled (see brawler_fj in acmd/specials.rs).
-		//The old "HOA cancel" (down-B 1) and "CT kick bounce" (down-B 3) branches were removed:
-		//they checked Feint Jump's kick states with the down-B 1 and 3 custom numbers, so they could never fire.
+		//The old "HOA cancel" (down-B 1) and "CT kick bounce" (down-B 3) branches were removed.
+		//They were for the old command input kick, which let any down-B use Feint Jump's kick.
+		//That input was removed with the other command inputs in July 2024, so they no longer fired.
 		if status_kind == *FIGHTER_MIIFIGHTER_STATUS_KIND_SPECIAL_LW2_KICK_LANDING{
 			if MotionModule::frame(boma) < 2.0 {
 				let speed = smash::phx::Vector3f { x: 0.7, y: 0.0, z: 0.0 };
