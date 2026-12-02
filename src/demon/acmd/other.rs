@@ -18,7 +18,7 @@ pub fn install() {
 	Agent::new("demon")
     .set_costume(get_marked_costumes("demon","demon"))
     .acmd("effect_landingheavy", kaz_landing, Priority::Low)    
-    .install();
+    .install(); 
 }
 
 unsafe extern "C" fn kaz_landing(fighter: &mut L2CAgentBase) {

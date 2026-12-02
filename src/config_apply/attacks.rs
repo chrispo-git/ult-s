@@ -70,13 +70,6 @@ pub unsafe fn special_cancels(fighter: &mut L2CFighterCommon, config : &config::
 	if config.attacks.special_cancel == 0 {
         return;
     }
-    // A hit can only be inflicted (and a special cancelled into) while the fighter is in
-    // one of these attack statuses - hitboxes don't exist otherwise. Checking this first,
-    // before the gamemode check and the AttackModule reads below, skips a String allocation
-    // and two moderately expensive engine calls on every non-attacking frame, which is most
-    // of them. can_cancel_timer simply doesn't tick while outside these statuses; that's
-    // fine because it's only ever consulted again while back inside one of them, at which
-    // point it's freshly reset if no hit landed.
     if !crate::is_in!(status_kind,
         *FIGHTER_STATUS_KIND_ATTACK_S4, *FIGHTER_STATUS_KIND_ATTACK_HI4,
         *FIGHTER_STATUS_KIND_ATTACK_LW4, *FIGHTER_STATUS_KIND_ATTACK,
@@ -92,7 +85,6 @@ pub unsafe fn special_cancels(fighter: &mut L2CFighterCommon, config : &config::
 	let is_infliction_hit = AttackModule::is_infliction(fighter.module_accessor, *COLLISION_KIND_MASK_HIT);
 	let hit_stop_clear = WorkModule::get_int(fighter.module_accessor, *FIGHTER_INSTANCE_WORK_ID_INT_HIT_STOP_ATTACK_SUSPEND_FRAME) < 1;
 
-	// Single lock/read/write pass instead of the up-to-5 separate state accesses this used to do.
 	let can_cancel = crate::with_state!(entry_id, SpecialCancelState, state, {
 		if !is_infliction_status {
 			state.can_cancel = false;
@@ -111,8 +103,6 @@ pub unsafe fn special_cancels(fighter: &mut L2CFighterCommon, config : &config::
 		state.can_cancel
 	});
 
-	// status_kind is already known to be one of the cancel-eligible attack
-	// statuses - the early return above guarantees it.
 	if can_cancel && !StopModule::is_stop(fighter.module_accessor) && hit_stop_clear {
 		// Special Cancels
 		match cat1 {
