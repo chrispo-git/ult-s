@@ -37,8 +37,6 @@ pub fn install() {
     .acmd("effect_specialairlw1", brawler_foot_air_eff, Priority::Low)    
     .acmd("game_specialairlw3", brawler_counter, Priority::Low)    
     .acmd("game_speciallw3", brawler_counter, Priority::Low)    
-    .acmd("game_specialairhi11", brawler_sak_start, Priority::Low)    
-    .acmd("game_specialhi11", brawler_sak_start, Priority::Low)    
     .acmd("game_specialhi14", brawler_sak_land, Priority::Low)    
     .acmd("game_specials1start", brawler_grounded_onslaught_start, Priority::Low)    
     .acmd("game_specialairs1start", brawler_air_onslaught_start, Priority::Low)    
@@ -350,10 +348,6 @@ unsafe extern "C" fn brawler_counter(fighter: &mut L2CAgentBase) {
 		frame(fighter.lua_state_agent, 60.0);
 		macros::FT_MOTION_RATE(fighter, /*FSM*/ 1);
 }
-unsafe extern "C" fn brawler_sak_start(fighter: &mut L2CAgentBase) {
-    let lua_state = fighter.lua_state_agent;
-		macros::FT_MOTION_RATE(fighter, /*FSM*/ 0.8);
-	}
 unsafe extern "C" fn brawler_sak_land(fighter: &mut L2CAgentBase) {
     let lua_state = fighter.lua_state_agent;
 		wait(fighter.lua_state_agent, 1.0);
